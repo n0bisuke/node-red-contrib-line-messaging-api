@@ -6,3 +6,4 @@ env.js
 cheetsheet.md
 package-lock.json
 playground
+*.tgz

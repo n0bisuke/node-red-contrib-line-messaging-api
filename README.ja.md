@@ -92,6 +92,10 @@ msg.payload = [
 return msg;
 ```
 
+#### Webhook元の送信者に自動送信(autoTarget)
+
+Pushメッセージノードの「Webhook元の送信者に自動送信する」チェックを有効にすると、ノード設定・`msg.targetId`ともに未指定のとき、`msg.line.event.source` のユーザーID(グループイベントならグループID)にpush送信します。Webhook → Pushを直結するだけで「送ってくれた本人に返信」が作れます(デフォルトはOFF=オプトイン)。
+
 ### Broadcast Message
 
 友達全員にメッセージ配信します。
@@ -115,6 +119,34 @@ https://developers.line.biz/ja/reference/messaging-api/#get-profile
 BOTの情報を取得します。
 https://developers.line.biz/ja/reference/messaging-api/#get-bot-info
 
+### markAsRead
+
+`msg.line.event.message.markAsReadToken` を使って、ユーザーが送信したメッセージを既読にします。
+https://developers.line.biz/ja/reference/messaging-api/#mark-as-read
+
+### getMessageContent
+
+ユーザーが送信した画像・動画・音声・ファイルのバイナリを `api-data.line.me` から取得します。
+
+- 入力: `msg.line.event.message.id`(Webhookノード新仕様)→ `msg.messageId` → 文字列の `msg.payload`(この順で判定)
+- 出力形式をノード設定から選択:
+  - **Buffer(既定)**: `msg.payload` にバイナリ。画像なら以降の `画像` ノードへそのまま渡せます
+  - **Base64**: `msg.payload` にbase64文字列(元のBufferは `msg.line.buffer`)
+  - **ファイル保存**: 指定パス(またはOSのtemp dir)に書き込み `msg.payload` にそのパスを設定。パスがディレクトリの場合はファイル名を自動補完します
+- 振り分け属性は `msg.line` 名前空間に格納: `msg.line.filetype`(`image` / `video` / `audio` / `file`)・`msg.line.fileSize`・`msg.line.contentType`・`msg.line.fileName`
+- 標準のswitchノードで `msg.line.filetype` を見れば種別ごとにルーティングできます
+- text / sticker / location などコンテンツを持たない種別は明確なエラーを返します
+
+```sh
+# 例: Webhook → getMessageContent → switch(msg.line.filetype)
+#     ├ image → 画像表示 / 外部API送信
+#     ├ video → 動画処理
+#     ├ audio → 音声処理
+#     └ file  → ファイル保存
+```
+
+https://developers.line.biz/ja/reference/messaging-api/#get-content
+
 ---
 
 ## ノードタイプ
@@ -128,17 +160,19 @@ https://developers.line.biz/ja/reference/messaging-api/#get-bot-info
 | **Loading** | ローディングインジケーターを表示 |
 | **Get Profile** | ユーザープロフィール情報を取得 |
 | **Get Bot Info** | Bot情報を取得 |
+| **Mark As Read** | ユーザーのメッセージを既読にする |
+| **Get Message Content** | ユーザーが送信したメディアコンテンツ(画像/動画/音声/ファイル)を取得 |
 | **Limit** | メッセージクォータ制限を確認 |
-| **LINE Bot Config** | Bot認証情報を保存（バックグラウンドノード） |
+| **LINE Bot Config** | Bot認証情報を保存(バックグラウンドノード) |
 
 ---
 
 ## 動作環境と要件
 
+- **Node.js 22以上**: @line/bot-sdk v11 の要件(Node-REDの動作環境に準拠)
 - **HTTPS必須**: 本番環境のwebhookエンドポイントには必要
 - **LINE Developersアカウント**: LINE Bot作成に必要
-- **Node-RED**: Node-RED v1.0+に対応
-- **依存関係**: @line/bot-sdk, express, body-parser, cors
+- **依存関係**: @line/bot-sdk v11, body-parser, cors
 
 ---
 
@@ -152,6 +186,7 @@ https://developers.line.biz/ja/reference/messaging-api/#get-bot-info
 
 ## リリースノート
 
+- 2026/12/11: v0.4.14 - @line/bot-sdk v11対応(legacy Client削除・引数スタイル変更対応・Node.js 22以上必須)、getMessageContentノード追加、WebhookノードにURLプレビュー&コピーボタン、PushノードにWebhook元送信者への自動送信オプション、configノードにLINE Developersコンソールリンク
 - 2024/12/27: v0.4.3 - 多言語化（i18n）対応、LINE Notifyノード削除（API終了）、英語・日本語ドキュメント整備
 - 2024/12/27: Loading / getProfile / configノードの追加
 - 2023/12/11: Notify_newを追加。スタンプや画像も送れるように。

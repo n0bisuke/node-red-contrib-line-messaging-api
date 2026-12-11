@@ -92,6 +92,10 @@ msg.payload = [
 return msg;
 ```
 
+#### Auto send to the webhook source (autoTarget)
+
+Enable the "Auto send to the webhook source" checkbox on a Push node. When neither `msg.targetId` nor the node's User ID / Group ID is set, the message is sent to the user (or group ID in group chats) from `msg.line.event.source`. Simply wiring Webhook → Push gives you "reply to the sender" (default is OFF / opt-in).
+
 ### Broadcast Message
 
 Send messages to all bot friends.
@@ -115,6 +119,34 @@ https://developers.line.biz/en/reference/messaging-api/#get-profile
 Retrieve bot information.
 https://developers.line.biz/en/reference/messaging-api/#get-bot-info
 
+### markAsRead
+
+Marks messages sent by the user as read, using `msg.line.event.message.markAsReadToken`.
+https://developers.line.biz/en/reference/messaging-api/#mark-as-read
+
+### getMessageContent
+
+Retrieves the binary content (image, video, audio, file) a user sent to your bot, from `api-data.line.me`.
+
+- Input: `msg.line.event.message.id` (Webhook node, new spec) → `msg.messageId` → string `msg.payload` (checked in this order)
+- Output type selectable in the node settings:
+  - **Buffer (default)**: `msg.payload` holds the binary — e.g. feed the `image` output node directly
+  - **Base64**: `msg.payload` holds the base64 string (the original Buffer is also available as `msg.line.buffer`)
+  - **File**: writes to the configured path (or the OS temp dir) and sets `msg.payload` to the written path. Directory paths get the file name auto-completed
+- Routing attributes are namespaced under `msg.line`: `msg.line.filetype` (`image` / `video` / `audio` / `file`), `msg.line.fileSize`, `msg.line.contentType`, `msg.line.fileName`
+- Use a standard Switch node on `msg.line.filetype` to route by media type
+- Message types without content (text / sticker / location, etc.) return a clear error instead of a meaningless API call
+
+```sh
+# Example: Webhook → getMessageContent → switch (msg.line.filetype)
+#     ├ image → display / send to external API
+#     ├ video → video processing
+#     ├ audio → audio processing
+#     └ file  → save to disk
+```
+
+https://developers.line.biz/en/reference/messaging-api/#get-content
+
 ---
 
 ## Node Types
@@ -128,17 +160,19 @@ https://developers.line.biz/en/reference/messaging-api/#get-bot-info
 | **Loading** | Displays loading indicators |
 | **Get Profile** | Retrieves user profile information |
 | **Get Bot Info** | Retrieves bot information |
+| **Mark As Read** | Marks users' messages as read |
+| **Get Message Content** | Retrieves media content (image/video/audio/file) sent by users |
 | **Limit** | Checks message quota limits |
 | **LINE Bot Config** | Stores bot credentials (background node) |
 
 ---
 
-## Browser Compatibility and Requirements
+## Requirements
 
+- **Node.js 22 or later**: required by @line/bot-sdk v11 (same requirement as your Node-RED runtime)
 - **HTTPS Required**: For production webhook endpoints
 - **LINE Developers Account**: Required for creating LINE Bots
-- **Node-RED**: Compatible with Node-RED v1.0+
-- **Dependencies**: @line/bot-sdk, express, body-parser, cors
+- **Dependencies**: @line/bot-sdk v11, body-parser, cors
 
 ---
 
@@ -150,13 +184,9 @@ https://developers.line.biz/en/reference/messaging-api/#get-bot-info
 
 ---
 
-## Dependency versions
-
-This node restricts some dependencies to a specific major version
-because newer major versions may introduce breaking changes.
-
 ## Release Notes
 
+- 2026/12/11: v0.4.14 - Migrated to @line/bot-sdk v11 (legacy Client removed, new argument style, Node.js 22+ required), added getMessageContent node, Webhook node URL preview & copy button, Push node auto-send-to-webhook-source option, LINE Developers Console link in the config node
 - 2024/12/27: v0.4.3 - Added internationalization (i18n) support, removed LINE Notify nodes (API discontinued), updated documentation with English/Japanese versions
 - 2024/12/27: Added Loading, getProfile, and config nodes
 - 2023/12/11: Added Notify_new with sticker and image support
