@@ -80,6 +80,6 @@
     <ul>
         <li><b>Buffer</b> (default): msg.payload is the binary Buffer.</li>
         <li><b>Base64</b>: msg.payload is the base64 string (the original Buffer is also available as msg.line.buffer).</li>
-        <li><b>File</b>: the content is written to the configured path (or the OS temp dir with msg.filename) and msg.payload is the written file path (also available as msg.line.filePath).</li>
+        <li><b>File</b>: the content is written to the configured path (or the OS temp dir with msg.filename) and msg.payload is the written file path (also available as msg.line.filePath). The original Buffer is always available as msg.line.buffer in every output mode.</li>
     </ul>
 </script>

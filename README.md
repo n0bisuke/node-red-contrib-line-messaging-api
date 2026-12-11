@@ -182,7 +182,7 @@ All package-specific metadata set by these nodes is stored under `msg.line` to a
 | `msg.line.contentType` | getMessageContent | Response Content-Type |
 | `msg.line.fileName` | getMessageContent | File name after extension completion (same as `msg.filename`) |
 | `msg.line.filePath` | getMessageContent | **Only in File output mode**: the path the content was written to |
-| `msg.line.buffer` | getMessageContent | **Only in Base64 output mode**: the original Buffer |
+| `msg.line.buffer` | getMessageContent | The original binary Buffer (available in **all** output modes — use it downstream even when saving to a file) |
 | `msg.line.markAsReadError` | markAsRead | Error info if marking-as-read failed (the flow continues) |
 | `msg.line.event.message.markAsReadToken` | Webhook | Read token used by the markAsRead node |
 

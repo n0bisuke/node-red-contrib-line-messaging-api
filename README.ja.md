@@ -182,7 +182,7 @@ https://developers.line.biz/ja/reference/messaging-api/#get-content
 | `msg.line.contentType` | getMessageContent | レスポンスのContent-Type |
 | `msg.line.fileName` | getMessageContent | 拡張子補完後のファイル名(`msg.filename`と同値) |
 | `msg.line.filePath` | getMessageContent | **出力形式=ファイル保存時のみ**、実際に書き込んだパス |
-| `msg.line.buffer` | getMessageContent | **出力形式=Base64時のみ**、元のバイナリBuffer |
+| `msg.line.buffer` | getMessageContent | 取得した元のバイナリBuffer(全出力形式で常時利用可。ファイル保存時も後段でバイナリが必要なときに使用) |
 | `msg.line.markAsReadError` | markAsRead | 既読処理が失敗した際のエラー情報(フローは継続) |
 | `msg.line.event.message.markAsReadToken` | Webhook | 既読用トークン(markAsReadノードへの入力に使用) |
 

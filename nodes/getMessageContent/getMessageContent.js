@@ -70,6 +70,8 @@ module.exports = (RED) => {
                 const contentType = res.httpResponse.headers && res.httpResponse.headers.get('content-type');
 
                 msg.payload = await streamToBuffer(res.body);
+                // 元のバイナリは全出力形式で参照可能にしておく(ファイル保存時も後段でBufferが使える)
+                msg.line.buffer = msg.payload;
                 let mimeType = '';
                 if (contentType) {
                     msg.line.contentType = contentType;
@@ -139,8 +141,7 @@ module.exports = (RED) => {
                         msg.line.filePath = savePath;
                         msg.payload = savePath; // 保存先パスをpayloadに載せる(後続のfile/httpノードで扱いやすい)
                     } else if (outputType === 'base64') {
-                        msg.line.buffer = msg.payload; // 元のBufferも名前空間内で保持
-                        msg.payload = msg.payload.toString('base64');
+                        msg.payload = msg.payload.toString('base64'); // 元のBufferは msg.line.buffer のまま
                     }
                 } catch (writeError) {
                     done(new Error(`Failed to write file: ${writeError.message}`));
