@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@line/bot-sdk": "^11.5.0",
-    "body-parser": "^2.2.1",
-    "cors": "^2.8.5"
+    "body-parser": "^2.4.0",
+    "cors": "^2.8.6"
   }
 }
