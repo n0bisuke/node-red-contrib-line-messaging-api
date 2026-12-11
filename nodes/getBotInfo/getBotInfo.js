@@ -1,44 +1,33 @@
 module.exports = (RED) => {
     'use strict';
-    
+
     const line = require('@line/bot-sdk');
+    const resolveLineConfig = require('../_common/resolveLineConfig.js');
 
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
 
-        let lineconfig = {};
-        try {
-            lineconfig = require('../../env');
-        } catch (error) {
-            node.lineConfig = RED.nodes.getNode(config.lineConfig); //共通のlineConfigを取得
-
-            lineconfig = { 
-                channelSecret: node.lineConfig.credentials.LineChannelSecret,
-                channelAccessToken: node.lineConfig.credentials.LineChannelAccessToken
-            };
-        }
-        if(lineconfig.channelAccessToken === undefined || lineconfig.channelAccessToken === '') {
-            console.error('LINE token not found');
+        const lineconfig = resolveLineConfig(RED, node, config);
+        if (!lineconfig) {
             return;
         }
         const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         // ここでLINE APIを呼び出す処理
         node.on('input', async(msg, send, done) =>  {
+            node.status({});
 
             try {
                 const res = await client.getBotInfo();
                 msg.payload = res;
                 send(msg);
+                done();
             } catch (error) {
                 console.error(error.body);
-                node.error(error.body, msg.payload);
-                send(msg);
+                node.error(error.body, msg);
                 done(error);
             }
-
-            // console.log("Message received:", msg.payload);
         });
     }
 

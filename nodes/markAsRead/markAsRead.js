@@ -1,55 +1,49 @@
 module.exports = (RED) => {
     'use strict';
-    
+
     const line = require('@line/bot-sdk');
+    const resolveLineConfig = require('../_common/resolveLineConfig.js');
 
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
 
-        let lineconfig = {};
-        try {
-            lineconfig = require('../../env');
-        } catch (error) {
-            node.lineConfig = RED.nodes.getNode(config.lineConfig); //共通のlineConfigを取得
-
-            lineconfig = { 
-                channelSecret: node.lineConfig.credentials.LineChannelSecret,
-                channelAccessToken: node.lineConfig.credentials.LineChannelAccessToken
-            };
-        }
-        if(lineconfig.channelAccessToken === undefined || lineconfig.channelAccessToken === '') {
-            console.error('LINE token not found');
+        const lineconfig = resolveLineConfig(RED, node, config);
+        if (!lineconfig) {
             return;
         }
         const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
-        // ここでLINE APIを呼び出す処理
+        // ユーザーが送信したメッセージを既読にする
         node.on('input', async(msg, send, done) =>  {
-            // console.log("markAsReadToken:");
-            // console.log(msg.line.event, send);
-            try {
-                const markAsReadToken = msg.line?.event?.message?.markAsReadToken;
-                const res = await client.markMessagesAsReadByToken({ markAsReadToken: markAsReadToken });
-               
+            node.status({});
+            const markAsReadToken = msg.line?.event?.message?.markAsReadToken;
 
-                if(Object.keys(res).length !== 0) { // 正常だと{}が返ってくる 
-                    throw new Error(`Marked as read failed.`);
-                }else{
-                    // console.log("Marked as read successfully.");
-                    // 成功した場合の処理 そのままpayloadを返す
-                    msg.payload = msg.payload || {};
-                    send(msg);
+            // markAsReadTokenはmessageイベントにのみ存在する。無い種別は何もせず素通し
+            if (!markAsReadToken) {
+                node.warn('markAsReadToken not found in this event (only message events have one). Skipping mark-as-read.');
+                send(msg);
+                done();
+                return;
+            }
+
+            try {
+                const res = await client.markMessagesAsReadByToken({ markAsReadToken: markAsReadToken });
+
+                // 成功時は空レスポンス({}またはnull)が返る。nullは空ボディなので正常扱い
+                if (res && Object.keys(res).length !== 0) {
+                    throw new Error('Marked as read failed.');
                 }
+                send(msg);
+                done();
             } catch (error) {
-                // console.error(error.body);
-                node.error(error.body, msg.payload);
-                msg.payload = error.body; //エラーメッセージをDebugに表示するためにmsg.payloadにセット
+                // 既読に失敗してもフロー全体は継続させる(payloadは壊さずエラー情報のみ後段に渡す)
+                msg.line = msg.line || {};
+                msg.line.markAsReadError = error.body ?? error.message;
+                node.error(error.body ?? error.message, msg);
                 send(msg);
                 done(error);
             }
-
-            // console.log("Message received:", msg.payload);
         });
     }
 

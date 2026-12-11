@@ -24,6 +24,17 @@
   - コピーボタンでクリップボードへコピー(LINE DevelopersコンソールのWebhook URL登録用)
   - `httpNodeRoot: false` 設定時は非表示
   - locales (ja / en-US) に `Webhook.label.fullUrl / copy / copied / urlHint` を追加
+- **Pushノードに「Webhook元の送信者に自動送信」オプション(autoTarget)を追加**
+  - 送信先解決順: `msg.targetId` → ノード設定のUser/Group ID → チェックON時は `msg.line.event.source` の userId / groupId / roomId(デフォルトOFF=オプトイン)
+
+### 修正
+
+- **getProfileノード**: Webhook新仕様(`msg.line.event.source`)を使って正しくuserIdを解決するよう修正。グループ/複人数チャットでは対応するメンバープロフィールAPIに切り替え
+- **webhookノード**: postbackイベントで `msg.payload` がundefinedになる漏れを修正(postback.dataを返す)
+- **markAsReadノード**: tokenが無いイベントでは何もせず素通し(warn表示)。成功時に `done()` 呼び出しを追加。エラー時にmsg.payloadを壊さず `msg.line.markAsReadError` にエラー情報を格納して続行
+- **lineConfig未接続時のクラッシュ対策**: 依存解決を共通ヘルパー(`nodes/_common/resolveLineConfig.js`)に分離し、getProfile / getBotInfo / markAsRead / getMessageContent / bloadcast / limit の6ノードで未接続時に赤ステータス+明確なエラーを表示
+- **errorログの第二引数を修正**: `node.error(err, msg)` 形式に統一(getProfile / getBotInfo / markAsRead)
+- **Limitノードのlocale名前空間を修正**(`limit` → `Limit`)
 
 ### 変更(内部)
 
@@ -37,16 +48,13 @@
     - `messages` は必ず配列(1〜5件)
     - ※ `getProfile(userId)` / `getBotInfo()` / `showLoadingAnimation({chatId, loadingSeconds})` / `markMessagesAsReadByToken({markAsReadToken})` は引数スタイル不変
   - PushMessage_Newのエラー処理を修正: legacy(axios)の `error.originalError.response.data` はv11に存在しないため、`HTTPFetchError.body`(レスポンス本文テキスト)を参照する方式へ
-- 依存関係: `@line/bot-sdk@^11.5.0`、Node >= 22
+- configノード: ~~localeファイルのJSONルートキーが不正~~ → 修正済み。また「Bot名&アイコンを取得」で チャネルID(`/v2/oauth/verify` の `client_id`)を取得し、**LINE Developersコンソール(Messaging API設定)へのリンク**を表示
+- 依存関係: `@line/bot-sdk@^11.5.0`、`body-parser@^2.4.0`、`cors@^2.8.6`、Node >= 22
 
 ### 既知の問題(次バージョンで対応予定)
 
-- getProfileノード: 新仕様のWebhook(msg.payloadが文字列)と合わず、`msg.payload.userId` が常にundefinedになる
-- Webhookノード: postbackイベントで `return` 漏れがあり `msg.payload` がundefinedになる
-- markAsReadノード: replyToken無しイベントでエラー、成功時に `done()` 呼び出し漏れ
-- Webhookノード: `x-line-signature` 署名検証が未実装
-- configノード: ~~localeファイルのJSONルートキーが不正~~ → 0.4.14で修正済み
-- getMessageContentノード: プレビュー(`/content/preview`)取得と動画・音声の準備待ちリトライ(`/content/transcoding`)は未実装(将来のオプション)
+- Webhookノード: `x-line-signature` 署名検証が未実装(todo #05)
+- getMessageContentノード: プレビュー(`/content/preview`)取得と動画・音声の準備待ちリトライ(`/content/transcoding`)は未実装(todo #07)
 
 ### 移行ガイド
 

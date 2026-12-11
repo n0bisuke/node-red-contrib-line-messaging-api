@@ -1,27 +1,19 @@
 module.exports = (RED) => {
     'use strict';
 
+    const resolveLineConfig = require('../_common/resolveLineConfig.js');
+
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
-        let lineconfig = {};
-        try {
-            lineconfig = require('../../env');
-        } catch (error) {
-            node.lineConfig = RED.nodes.getNode(config.lineConfig); //共通のlineConfigを取得
-
-            lineconfig = {
-                channelSecret: node.lineConfig.credentials.LineChannelSecret,
-                channelAccessToken: node.lineConfig.credentials.LineChannelAccessToken
-            };
-        }
-        if(lineconfig.channelAccessToken === undefined || lineconfig.channelAccessToken === '') {
-            console.error('LINE token not found');
+        const lineconfig = resolveLineConfig(RED, node, config);
+        if (!lineconfig) {
             return;
         }
         const LINE_TOKEN = lineconfig.channelAccessToken;
 
         node.on('input', async (msg, send, done) => {
+            node.status({});
             const mes = msg.payload;
             try {
                 // LINEのクォータ情報を取得するAPIのURL

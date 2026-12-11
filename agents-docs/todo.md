@@ -10,29 +10,9 @@
   - (c) package.json の `"main": "line.js"`(存在しないファイル)を削除
   - (d) AGENTS.md の古い記述を更新(v0.4.x現行 / bot-sdk v11 / notify削除済み / markAsRead・Loading・_new系・getMessageContentの記述追加)
 
-- [ ] **#02 getProfileノードの機能バグ修正**
-  - `nodes/getProfile/getProfile.js` — `msg.payload.userId` 参照が新仕様(webhookがpayloadを文字列化)と不整合 → 必ず失敗
-  - 正しくは `msg.line.event.source.userId` を参照
-  - グループチャット対応: `source.groupId` がある場合は グループメンバーAPI `/v2/bot/group/{groupId}/member/{userId}` を使用
-  - あわせてlineConfig未接続クラッシュも #06と共通対応
-
-- [ ] **#03 webhook.js の postback return漏れ**
-  - `nodes/webhook/webhook.js` — 約101行目、通常postbackで `return` が無く `msg.payload = undefined` になり、後続Replyが「payload empty」で落ちる
-
-- [ ] **#04 markAsReadノードの後処理修正**
-  - ① token無しイベント(follow/postback等)でリクエストを飛ばさないガード
-  - ② `Object.keys(res)` がnullボディでTypeErrorの可能性(Langノードの `res &&` ガードと同様に)
-  - ③ 成功時に `done()` が未呼び
-  - ④ `node.error(err, msg.payload)` の第2引数は `msg` が正
-  - ⑤ エラー時にpayloadを書き換えて後続に続行する挙動の見直し
-
 - [ ] **#05 Webhook署名検証の実装**
   - `x-line-signature` 未検証。bot-sdk の `validateSignature(body, secret, signature)` で先頭ミドルウェアを入れる
   - トークン未設定時の挙動も定義(例: 無効なら401)
-
-- [ ] **#06 lineConfig未接続時のクラッシュガード(共通化)**
-  - getProfile / getBotInfo / markAsRead / getMessageContent / bloadcast / limit の6ノードが `node.lineConfig.credentials` でTypeError
-  - 依存解決 + トークン検証は共通ヘルパー(`nodes/_common/` 等)にまとめるのが望ましい(#02と同時着手推奨)
 
 - [ ] **#07 getMessageContent のオプション**
   - ① 「プレビュー取得」チェック(image/videoで `/content/preview` サムネイル)
@@ -43,7 +23,6 @@
   - ユーザーの実機で動いたフローを例にする(フォルダ: `examples/getMessageContent/`)
 
 - [ ] **#09 軽微な修正・片付け**
-  - `loading.html` — 存在しないi18nキー参照 `getProfile.desc.lineConfig` の除去
   - _new系ノードのクレデンシャルUI整理(旧ノードとの重複の解消は要議論)
   - 将来的に旧ノード群(ReplyMessage/PushMessage)の廃止計画検討
 
@@ -51,12 +30,26 @@
   - `node --check` スイープ + GitHub Actions(ノード読み込みスモークテスト)
   - publishワークフローも検討
 
+- [ ] **#11 新ノード候補の調査・実装**(中期案)
+  - multicast / グループ管理(leave・summary・member一覧) / 配信実績(delivery)取得 / followers一覧 / リッチメニュー操作 / Webhook endpoint管理(get・test) 等。優先度判断は #01完了後のロードマップで決める
+
 ## 進行中
 
-- (なし — #01〜#10 のどれでも着手可能)
+- (なし)
 
 ## 完了
 
+- [x] **#02 getProfileノードの機能バグ修正**(2026-12-11)
+  - `msg.line.event.source.userId` を解決に使用(後方互換: `msg.payload.userId` / `msg.userId` も受付)
+  - グループ/複人数チャットでは `getGroupMemberProfile` / `getRoomMemberProfile` に自動切替
+- [x] **#03 webhook.js の postback return漏れ修正**(2026-12-11)(postback.dataを返す)
+- [x] **#04 markAsReadノードの後処理修正**(2026-12-11)
+  - token無しイベントはwarnして素通し・nullボディは正常扱い・成功時に`done()`・`node.error(err, msg)`に統一
+  - エラー時はpayloadを壊さず `msg.line.markAsReadError` に格納して後続続行
+- [x] **#06 lineConfig未接続クラッシュガード**(2026-12-11)
+  - 共通ヘルパー `nodes/_common/resolveLineConfig.js` を新設、6ノード(getProfile/getBotInfo/markAsRead/getMessageContent/bloadcast/limit)で使用
+  - 未接続時は赤ステータス+明確なエラーでnode.error
+  - Limitノードのlocale名前空間も修正(`limit`→`Limit`)
 - [x] getMessageContentノードを新規作成(2026-12-11、実機テスト通過)
   - `nodes/getMessageContent/` (.js / .html / locales ja・en-US)
   - `messagingApi.MessagingApiBlobClient`(baseURL: https://api-data.line.me)の `getMessageContentWithHttpInfo` を使用

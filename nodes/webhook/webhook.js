@@ -98,7 +98,7 @@ module.exports = function (RED) {
                 case 'postback':
                     if (event.postback.params.datetime) return event.postback.params.datetime;
                     else if (event.postback.params.newRichMenuAliasId) return event.postback.params.newRichMenuAliasId;
-                    else '(postback)';
+                    else return event.postback.data; // パラメータなしpostbackはpostbackデータを返す(undefinedにならないよう必ずreturn)
                 case 'videoPlayComplete':
                     return 'videoPlayComplete';
                 case 'beacon':

@@ -2,6 +2,7 @@ module.exports = (RED) => {
     'use strict';
 
     const line = require('@line/bot-sdk');
+    const resolveLineConfig = require('../_common/resolveLineConfig.js');
     const fs = require('node:fs/promises');
     const node_os = require('node:os');
     const node_path = require('node:path');
@@ -10,19 +11,8 @@ module.exports = (RED) => {
         const node = this;
         RED.nodes.createNode(node, config);
 
-        let lineconfig = {};
-        try {
-            lineconfig = require('../../env');
-        } catch (error) {
-            node.lineConfig = RED.nodes.getNode(config.lineConfig); //共通のlineConfigを取得
-
-            lineconfig = {
-                channelSecret: node.lineConfig.credentials.LineChannelSecret,
-                channelAccessToken: node.lineConfig.credentials.LineChannelAccessToken
-            };
-        }
-        if(lineconfig.channelAccessToken === undefined || lineconfig.channelAccessToken === '') {
-            console.error('LINE token not found');
+        const lineconfig = resolveLineConfig(RED, node, config);
+        if (!lineconfig) {
             return;
         }
 
