@@ -4,9 +4,9 @@
 
 ## 現在の状況
 
-- **直近の作業**: @line/bot-sdk v11.5.0 への移行が完了(legacy `Client` 削除対応済み)。全ノードの `node --check` 通過、legacy Client参照ゼロを確認
-- **いま取り組んでいるタスク**: Webhookノード編集ダイアログのURLプレビュー & コピー(todo.md参照)
-- **次の一手**: 上のUI実装後、既知バグの getProfile / postback return漏れ に着手予定
+- v0.4.14 のpublish直前(README/依存/examples再配置は commit 08f5277 済み)
+- 残課題は **agents-docs/todo.md を番号(#01〜#10)で管理**中。着手時は「#0N 着手」で宣言する運用
+- publish手順: `npm login`(ユーザー操作) → `npm publish`(実行前に承認を取る)
 
 ## 環境
 
