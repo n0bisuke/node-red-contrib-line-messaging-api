@@ -16,7 +16,13 @@
                 return this.name;
             } else if (this.url) {
                 let root = RED.settings.httpNodeRoot;
-                if (root.slice(-1) != '/') {
+                if (root === false) {
+                    return 'Webhook';
+                }
+                if (typeof root !== 'string' || root.length === 0) {
+                    root = '/';
+                }
+                if (root.slice(-1) !== '/') {
                     root = root + '/';
                 }
                 if (this.url.charAt(0) == '/') {
@@ -30,17 +36,69 @@
             }
         },
         oneditprepare: function () {
-            let root = RED.settings.httpNodeRoot;
-            if (root.slice(-1) == '/') {
-                root = root.slice(0, -1);
-            }
-            if (root == '') {
-                $('#node-input-tip').hide();
-            } else {
-                $('#node-input-path').html(root);
-                $('#node-input-tip').show();
-            }
-        }
+            const node = this;
+
+            // フルURLの組み立て (エディタのオリジン + httpNodeRoot + パス)
+            const buildFullUrl = function () {
+                let root = RED.settings.httpNodeRoot;
+                if (root === false) {
+                    return '';
+                }
+                if (typeof root !== 'string' || root.length === 0) {
+                    root = '/';
+                }
+                if (root.slice(-1) !== '/') {
+                    root = root + '/';
+                }
+                let path = $('#node-input-url').val() || '';
+                if (path.charAt(0) === '/') {
+                    path = path.slice(1);
+                }
+                return window.location.origin + root + path;
+            };
+
+            const updatePreview = function () {
+                const full = buildFullUrl();
+                const $row = $('#node-webhook-url-row');
+                if (!full) {
+                    // httpNodeRoot が無効な場合は表示しない
+                    $row.hide();
+                    return;
+                }
+                $row.show();
+                $('#node-input-url-preview').val(full);
+            };
+
+            // パス入力に追従
+            $('#node-input-url').on('change keyup', updatePreview);
+            updatePreview();
+
+            // コピーボタン
+            $('#node-copy-url').on('click', function (e) {
+                e.preventDefault();
+                const text = $('#node-input-url-preview').val();
+                if (!text) {
+                    return;
+                }
+                const notifyCopied = function () {
+                    RED.notify(RED._('Webhook.label.copied', 'コピーしました'), 'success');
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(notifyCopied).catch(function () {
+                        // フォールバック
+                        $('#node-input-url-preview').focus().select();
+                        document.execCommand('copy');
+                        notifyCopied();
+                    });
+                } else {
+                    $('#node-input-url-preview').focus().select();
+                    document.execCommand('copy');
+                    notifyCopied();
+                }
+            });
+        },
+        oneditsave: function () { },
+        oneditcancel: function () { }
     });
 </script>
 
@@ -48,6 +106,17 @@
     <div class="form-row">
         <label for="node-input-url"><i class="fa fa-globe"></i> <span data-i18n="Webhook.label.path">パス</span></label>
         <input id="node-input-url" type="text" placeholder="/webhook">
+    </div>
+    <div class="form-row" id="node-webhook-url-row">
+        <label for="node-input-url-preview"><i class="fa fa-link"></i> <span data-i18n="Webhook.label.fullUrl">Webhook URL</span></label>
+        <div style="display:flex; align-items:center;">
+            <input id="node-input-url-preview" type="text" readonly
+                   style="flex:1; margin-right:4px; color:#666;">
+            <button id="node-copy-url" type="button" class="red-ui-button" style="white-space:nowrap;">
+                <i class="fa fa-copy"></i> <span data-i18n="Webhook.label.copy">コピー</span>
+            </button>
+        </div>
+        <span style="color:#999; font-size:11px;" data-i18n="Webhook.label.urlHint">LINE DevelopersコンソールのWebhook URLにこのURLを登録してください</span>
     </div>
     <div class="form-row">
         <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="Webhook.label.name">名前</span></label>

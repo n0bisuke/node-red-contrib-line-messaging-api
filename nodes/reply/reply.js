@@ -26,7 +26,7 @@ module.exports = (RED) => {
             this.error(RED._('token not found'));
         }
 
-        const client = new line.Client(lineconfig);
+        const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         // 旧仕様
         const handleEvent = (event) => {
@@ -35,23 +35,32 @@ module.exports = (RED) => {
             }
 
             if (event.message.type === 'text') {
-                return client.replyMessage(event.replyToken, {
-                    type: 'text',
-                    text: config.replyMessage || event.message.text // 実際に返信の言葉を入れる箇所
+                return client.replyMessage({
+                    replyToken: event.replyToken,
+                    messages: [{
+                        type: 'text',
+                        text: config.replyMessage || event.message.text // 実際に返信の言葉を入れる箇所
+                    }]
                 });
             } else if (event.message.type === 'flex') {
                 const message_text = event.message.altText;
 
-                return client.replyMessage(event.replyToken, {
-                    type: 'flex',
-                    altText: message_text,
-                    contents: event.message.text
+                return client.replyMessage({
+                    replyToken: event.replyToken,
+                    messages: [{
+                        type: 'flex',
+                        altText: message_text,
+                        contents: event.message.text
+                    }]
                 });
             } else if (event.message.type === 'image') {
-                return client.replyMessage(event.replyToken, {
-                    type: 'image',
-                    originalContentUrl: event.message.originalContentUrl,
-                    previewImageUrl: event.message.previewImageUrl || event.message.originalContentUrl
+                return client.replyMessage({
+                    replyToken: event.replyToken,
+                    messages: [{
+                        type: 'image',
+                        originalContentUrl: event.message.originalContentUrl,
+                        previewImageUrl: event.message.previewImageUrl || event.message.originalContentUrl
+                    }]
                 });
             } else {
                 return Promise.resolve(null);
@@ -66,14 +75,26 @@ module.exports = (RED) => {
                 throw 'no replyable LINE event received';
             } else if (!msg.payload) {
                 throw 'reply content (msg.payload) is empty';
+            } else if (typeof msg.payload === 'object' && Array.isArray(msg.payload)) {
+                // payloadが配列の場合はメッセージオブジェクト配列扱いで送信される
+                return client.replyMessage({
+                    replyToken: msg.line.event.replyToken,
+                    messages: msg.payload
+                });
             } else if (typeof msg.payload === 'object' && msg.payload.type) {
-                // payloadがオブジェクトの場合はメッセージオブジェクト扱いで送信される
-                return client.replyMessage(msg.line.event.replyToken, msg.payload);
+                // payloadが単体のメッセージオブジェクトの場合
+                return client.replyMessage({
+                    replyToken: msg.line.event.replyToken,
+                    messages: [msg.payload]
+                });
             } else {
                 // payloadがそれ以外なら強制的に文字列に変換しテキストメッセージ扱いで送信する
-                return client.replyMessage(msg.line.event.replyToken, {
-                    type: 'text',
-                    text: config.replyMessage || String(msg.payload)
+                return client.replyMessage({
+                    replyToken: msg.line.event.replyToken,
+                    messages: [{
+                        type: 'text',
+                        text: config.replyMessage || String(msg.payload)
+                    }]
                 });
             }
         }

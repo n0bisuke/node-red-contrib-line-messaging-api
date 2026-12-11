@@ -1,5 +1,5 @@
 module.exports = function(RED) {
-    const { Client } = require('@line/bot-sdk');
+    const line = require('@line/bot-sdk');
 
     function main(n) {
         RED.nodes.createNode(this, n);
@@ -25,11 +25,9 @@ module.exports = function(RED) {
                 return res.status(400).send(RED._("validation.channelSecretRequired") || "No channelSecret or channelAccessToken");
             }
 
-            const clientConfig = {
-                channelSecret,
+            const client = new line.messagingApi.MessagingApiClient({
                 channelAccessToken
-            };
-            const client = new Client(clientConfig);
+            });
 
             const botInfo = await client.getBotInfo();
             // botInfo.displayName, botInfo.pictureUrl などを含む

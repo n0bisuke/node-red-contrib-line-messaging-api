@@ -2,7 +2,11 @@
     "Webhook": {
         "label": {
             "path": "Path",
-            "name": "Name"
+            "name": "Name",
+            "fullUrl": "Webhook URL",
+            "copy": "Copy",
+            "copied": "Copied to clipboard",
+            "urlHint": "Register this URL as the Webhook URL in the LINE Developers Console"
         }
     }
 }

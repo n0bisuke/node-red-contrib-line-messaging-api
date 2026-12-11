@@ -23,15 +23,17 @@ module.exports = (RED) => {
             this.error(RED._("token not found"));
         }
 
-        const client = new line.Client(lineconfig);
+        const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         node.on('input', async (msg, send, done) => {
 
             try {
-                const res = await client.broadcast([{
-                    type: 'text',
-                    text: msg.payload,
-                }]);
+                const res = await client.broadcast({
+                    messages: [{
+                        type: 'text',
+                        text: msg.payload,
+                    }],
+                });
                 
                 const output = {
                     status: `success`,

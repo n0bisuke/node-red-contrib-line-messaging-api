@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-line-messaging-api",
-  "version": "0.4.13",
+  "version": "0.4.14",
   "description": "Node-RED nodes for LINE Messaging API integration. Build LINE Bots easily with visual programming.",
   "main": "line.js",
   "repository": {
@@ -40,10 +40,10 @@
   "author": "n0bisuke",
   "license": "Apache 2.0",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "dependencies": {
-    "@line/bot-sdk": "^10.5.0",
+    "@line/bot-sdk": "^11.5.0",
     "body-parser": "^2.2.1",
     "cors": "^2.8.5"
   }

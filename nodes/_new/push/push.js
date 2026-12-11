@@ -32,8 +32,7 @@ module.exports = (RED) => {
             console.error('LINE token not found1');
             return;
         }
-        // const client = new line.messagingApi.MessagingApiClient(lineconfig);
-        const client = new line.Client(lineconfig);
+        const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         node.on('input', async (msg, send, done) => {
             try {
@@ -75,14 +74,17 @@ module.exports = (RED) => {
                     }
                 }
 
-                msg.payload = await client.pushMessage(userId, sendMessages);
+                msg.payload = await client.pushMessage({
+                    to: userId,
+                    messages: sendMessages,
+                });
                 send(msg);
             } catch (error) {
-                // console.log(error.originalError.response.data);
-                // msg.payload = error.body;
-                msg.payload = error.originalError.response.data;
+                console.error(error);
+                // v11: HTTPFetchError — .body はレスポンス本文(テキスト)
+                msg.payload = error.body ?? error.message;
                 send(msg);
-                node.error("エラー発生", msg.payload);
+                node.error("エラー発生", msg);
             }
         });
     }
