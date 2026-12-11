@@ -205,7 +205,7 @@ https://developers.line.biz/ja/reference/messaging-api/#get-content
 
 ## リリースノート
 
-- 2026/12/11: v0.4.14 - @line/bot-sdk v11対応(legacy Client削除・引数スタイル変更対応・Node.js 22以上必須)、getMessageContentノード追加、WebhookノードにURLプレビュー&コピーボタン、PushノードにWebhook元送信者への自動送信オプション、configノードにLINE Developersコンソールリンク
+- 2026/12/11: v0.4.15 - @line/bot-sdk v11対応(legacy Client削除・引数スタイル変更対応・Node.js 22以上必須)、getMessageContentノード追加、WebhookノードにURLプレビュー&コピーボタン、PushノードにWebhook元送信者への自動送信オプション、configノードにLINE Developersコンソールリンク
 - 2024/12/27: v0.4.3 - 多言語化（i18n）対応、LINE Notifyノード削除（API終了）、英語・日本語ドキュメント整備
 - 2024/12/27: Loading / getProfile / configノードの追加
 - 2023/12/11: Notify_newを追加。スタンプや画像も送れるように。

@@ -2,6 +2,7 @@ module.exports = (RED) => {
     'use strict';
 
     const line = require('@line/bot-sdk');
+    const { describePayload, shortError, maskId } = require('../_common/nodeStatus.js');
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
@@ -35,11 +36,14 @@ module.exports = (RED) => {
         const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         node.on('input', async (msg, send, done) => {
+            node.status({});
             // 送信先の解決順: msg.targetId → ノード設定 → autoTargetオン時はWebhook元の送信者
             let userId = msg.targetId || node.credentials.targetId;
+            let autoResolved = false;
             if (!userId && config.autoTarget && msg.line && msg.line.event && msg.line.event.source) {
                 const source = msg.line.event.source;
                 userId = source.userId || source.groupId || source.roomId;
+                autoResolved = true;
             }
             if (!userId) {
                 done(new Error('targetId not found. Set User ID / Group ID on the node, send msg.targetId, or enable "Auto send to webhook source".'));
@@ -88,13 +92,17 @@ module.exports = (RED) => {
                     to: userId,
                     messages: sendMessages,
                 });
+                node.status({ fill: 'green', shape: 'dot', text: '✓ ' + describePayload(Array.isArray(sendMessages) ? sendMessages.map((m) => m && m.type) : sendMessages) + ' → ' + maskId(userId) + (autoResolved ? ' (sender)' : '') });
                 send(msg);
+                done();
             } catch (error) {
                 console.error(error);
+                node.status({ fill: 'red', shape: 'ring', text: shortError(error) });
                 // v11: HTTPFetchError — .body はレスポンス本文(テキスト)
                 msg.payload = error.body ?? error.message;
                 send(msg);
                 node.error("エラー発生", msg);
+                done(error);
             }
         });
     }

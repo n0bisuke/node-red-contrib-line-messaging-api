@@ -2,6 +2,7 @@ module.exports = (RED) => {
     'use strict';
 
     const line = require('@line/bot-sdk');
+    const { describePayload, shortError } = require('../_common/nodeStatus.js');
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
@@ -103,15 +104,19 @@ module.exports = (RED) => {
         }
 
         node.on('input', async (msg, send, done) => {
+            node.status({});
             if (msg.line && msg.line.event) {
                 // 新仕様
+                const sent = msg.payload;
                 try {
                     const result = await reply(msg);
                     console.info(result);
+                    node.status({ fill: 'green', shape: 'dot', text: '✓ ' + describePayload(sent) });
                     send(msg);
                     done();
                 } catch (err) {
                     console.warn(err);
+                    node.status({ fill: 'red', shape: 'ring', text: shortError(err) });
                     done(err);
                 }
             } else if (msg.payload.events) {
@@ -124,10 +129,12 @@ module.exports = (RED) => {
                             result = { status: 200, message: 'Success' }
                         }
                         msg.payload = result;
+                        node.status({ fill: 'green', shape: 'dot', text: '✓ ' + msg.payload.events.length + ' event(s) replied' });
                         send(msg);
                         done();
                     }).catch(err => {
                         console.log(err);
+                        node.status({ fill: 'red', shape: 'ring', text: shortError(err) });
                         done(err);
                     });
             }

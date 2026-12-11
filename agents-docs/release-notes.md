@@ -4,7 +4,7 @@
 
 ---
 
-## 0.4.14 (2026-12-11)
+## 0.4.15 (2026-12-11)
 
 ### 破壊的変更 ⚠️
 
@@ -26,6 +26,10 @@
   - locales (ja / en-US) に `Webhook.label.fullUrl / copy / copied / urlHint` を追加
 - **Pushノードに「Webhook元の送信者に自動送信」オプション(autoTarget)を追加**
   - 送信先解決順: `msg.targetId` → ノード設定のUser/Group ID → チェックON時は `msg.line.event.source` の userId / groupId / roomId(デフォルトOFF=オプトイン)
+
+### 新機能(追記)
+
+- **ノードステータス表示の展開(#12)**: Reply(新旧)/Push(新旧)/markAsRead/Loading に成功・失敗の1行ステータスを追加(例: Reply `✓ text 12 chars`、Push `✓ text 12 chars → …4f17 (sender)`、markAsRead `✓ marked as read`、Loading `✓ loading 10s waited`)。エラー時は赤でAPIステータス+要点を短く表示。共通ユーティリティ `nodes/_common/nodeStatus.js` を新設(userIdは末尾4桁のみ表示)
 
 ### 修正
 
@@ -58,7 +62,7 @@
 
 ### 移行ガイド
 
-- 0.4.13から0.4.14への更新: パッケージをインストールし直し、Node-REDを再起動するだけ(フローの変更は不要)
+- 0.4.13から0.4.15への更新: パッケージをインストールし直し、Node-REDを再起動するだけ(フローの変更は不要)
 - Node.js 22 未満の環境では本バージョンは使用不可(0.4.13以前を維持するか、Node.jsのバージョンを上げてください)
 - エラー時のdebug出力: bot-sdk v11ではAPIエラーが `HTTPFetchError`(`.body` にレスポンス本文テキスト、`.status`)として投げられる。旧バージョンの `error.originalError.response.data` を参照していたサブフローは書き換えが必要
 

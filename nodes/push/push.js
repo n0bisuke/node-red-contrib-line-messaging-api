@@ -2,6 +2,7 @@ module.exports = (RED) => {
     'use strict';
 
     const line = require('@line/bot-sdk');
+    const { describePayload, shortError, maskId } = require('../_common/nodeStatus.js');
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
@@ -20,11 +21,15 @@ module.exports = (RED) => {
         const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         node.on('input', async (msg, send, done) => {
+            node.status({});
             // 送信先の解決順: msg.targetId → ノード設定 → autoTargetオン時はWebhook元の送信者
-            const userId = msg.targetId || node.credentials.targetId
-                || (config.autoTarget && msg.line && msg.line.event && msg.line.event.source
-                    ? (msg.line.event.source.userId || msg.line.event.source.groupId || msg.line.event.source.roomId)
-                    : undefined);
+            let userId = msg.targetId || node.credentials.targetId;
+            let autoResolved = false;
+            if (!userId && config.autoTarget && msg.line && msg.line.event && msg.line.event.source) {
+                const source = msg.line.event.source;
+                userId = source.userId || source.groupId || source.roomId;
+                autoResolved = true;
+            }
 
             if (!userId) {
                 done(new Error('targetId not found. Set User ID / Group ID on the node, send msg.targetId, or enable "Auto send to webhook source".'));
@@ -40,11 +45,14 @@ module.exports = (RED) => {
                     }],
                 });
 
+                const sent = msg.payload;
                 msg.payload = res;
+                node.status({ fill: 'green', shape: 'dot', text: '✓ ' + describePayload(sent) + ' → ' + maskId(userId) + (autoResolved ? ' (sender)' : '') });
                 send(msg);
                 done();
             } catch (error) {
                 console.log(error);
+                node.status({ fill: 'red', shape: 'ring', text: shortError(error) });
                 done(error);
             }
         });

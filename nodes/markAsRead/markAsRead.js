@@ -21,6 +21,7 @@ module.exports = (RED) => {
 
             // markAsReadTokenはmessageイベントにのみ存在する。無い種別は何もせず素通し
             if (!markAsReadToken) {
+                node.status({ fill: 'yellow', shape: 'ring', text: 'skipped: no token' });
                 node.warn('markAsReadToken not found in this event (only message events have one). Skipping mark-as-read.');
                 send(msg);
                 done();
@@ -34,10 +35,13 @@ module.exports = (RED) => {
                 if (res && Object.keys(res).length !== 0) {
                     throw new Error('Marked as read failed.');
                 }
+                node.status({ fill: 'green', shape: 'dot', text: '✓ marked as read' });
                 send(msg);
                 done();
             } catch (error) {
                 // 既読に失敗してもフロー全体は継続させる(payloadは壊さずエラー情報のみ後段に渡す)
+                const message = error.body ?? error.message;
+                node.status({ fill: 'red', shape: 'ring', text: '✗ ' + String(message).split('\n')[0].slice(0, 30) });
                 msg.line = msg.line || {};
                 msg.line.markAsReadError = error.body ?? error.message;
                 node.error(error.body ?? error.message, msg);

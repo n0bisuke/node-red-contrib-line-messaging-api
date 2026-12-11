@@ -65,7 +65,7 @@
 - [x] LINE検証401問題 → Dev Tunnelsのポート可視性をパブリックに(2026-12-11)
 - [x] Pushノードに「Webhook元の送信者に自動送信」オプション(autoTarget・オプトイン) + 旧pushのlocale名前空間修正(2026-12-11)
 - [x] configノード: locale名前空間修正 + LINE Developersコンソールリンク(チャネルID取得)(2026-12-11)
-- [x] README2種の更新(ノード一覧・要件Node22・v0.4.14ノート) + 依存latest(body-parser 2.4.0 / cors 2.8.6) + examples再配置(ノード別フォルダ)(commit 08f5277)
+- [x] README2種の更新(ノード一覧・要件Node22・v0.4.15ノート) + 依存latest(body-parser 2.4.0 / cors 2.8.6) + examples再配置(ノード別フォルダ)(commit 08f5277)
 
 ## 備考
 

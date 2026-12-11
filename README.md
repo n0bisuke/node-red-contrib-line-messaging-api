@@ -205,7 +205,7 @@ https://developers.line.biz/en/reference/messaging-api/#get-content
 
 ## Release Notes
 
-- 2026/12/11: v0.4.14 - Migrated to @line/bot-sdk v11 (legacy Client removed, new argument style, Node.js 22+ required), added getMessageContent node, Webhook node URL preview & copy button, Push node auto-send-to-webhook-source option, LINE Developers Console link in the config node
+- 2026/12/11: v0.4.15 - Migrated to @line/bot-sdk v11 (legacy Client removed, new argument style, Node.js 22+ required), added getMessageContent node, Webhook node URL preview & copy button, Push node auto-send-to-webhook-source option, LINE Developers Console link in the config node
 - 2024/12/27: v0.4.3 - Added internationalization (i18n) support, removed LINE Notify nodes (API discontinued), updated documentation with English/Japanese versions
 - 2024/12/27: Added Loading, getProfile, and config nodes
 - 2023/12/11: Added Notify_new with sticker and image support
