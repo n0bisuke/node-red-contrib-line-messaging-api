@@ -2,7 +2,7 @@ module.exports = (RED) => {
     'use strict';
 
     const line = require('@line/bot-sdk');
-    const { describePayload, shortError, maskId } = require('../_common/nodeStatus.js');
+    const { describePayload, shortError, maskId } = require('../../_common/nodeStatus.js');
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
@@ -10,7 +10,7 @@ module.exports = (RED) => {
         let lineconfig = {};
 
         try {
-            lineconfig = require('../../env'); //環境変数を取得
+            lineconfig = require('../../../env'); //環境変数を取得
         } catch (error) {
             try {
                 node.lineConfig = RED.nodes.getNode(config.lineConfig); //共通のlineConfigを取得

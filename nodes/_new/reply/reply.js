@@ -2,14 +2,14 @@ module.exports = (RED) => {
     'use strict';
 
     const line = require('@line/bot-sdk');
-    const { describePayload, shortError } = require('../_common/nodeStatus.js');
+    const { describePayload, shortError } = require('../../_common/nodeStatus.js');
     const main = function(config){
         const node = this;
         RED.nodes.createNode(node, config);
 
         let lineconfig;
         try {
-            lineconfig = require('../../env');
+            lineconfig = require('../../../env');
         } catch (error) {
             try {
                 node.lineConfig = RED.nodes.getNode(config.lineConfig); //共通のlineConfigを取得
