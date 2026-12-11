@@ -37,7 +37,8 @@ module.exports = (RED) => {
             }
 
             try {
-                const res = await client.pushMessage({
+                const sent = msg.payload;
+                const result = await client.pushMessage({
                     to: userId,
                     messages: [{
                         type: 'text',
@@ -45,8 +46,10 @@ module.exports = (RED) => {
                     }],
                 });
 
-                const sent = msg.payload;
-                msg.payload = res;
+                // msg.payloadは送信内容のまま保持し、LINEの応答ボディと宛先はmsg.lineに入れる
+                msg.line = msg.line || {};
+                msg.line.response = result;
+                msg.line.sentTo = userId;
                 node.status({ fill: 'green', shape: 'dot', text: '✓ ' + describePayload(sent) + ' → ' + maskId(userId) + (autoResolved ? ' (sender)' : '') });
                 send(msg);
                 done();

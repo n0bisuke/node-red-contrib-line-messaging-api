@@ -31,6 +31,10 @@
 
 - **ノードステータス表示の展開(#12)**: Reply(新旧)/Push(新旧)/markAsRead/Loading に成功・失敗の1行ステータスを追加(例: Reply `✓ text 12 chars`、Push `✓ text 12 chars → …4f17 (sender)`、markAsRead `✓ marked as read`、Loading `✓ loading 10s waited`)。エラー時は赤でAPIステータス+要点を短く表示。共通ユーティリティ `nodes/_common/nodeStatus.js` を新設(userIdは末尾4桁のみ表示)
 
+### 新機能(追記)
+
+- **送信系ノードでmsg.payloadを保持(#13)**: Reply(新旧)/Push(新旧)ともに送信後も `msg.payload` を送信内容のまま保持するよう変更し、LINEの応答ボディは `msg.line.response`、pushの宛先は `msg.line.sentTo` に格納。送信内容を後段で使うのに複製ノードが不要に。※これまで `msg.payload` が `{}` に置き換わる挙動に依存していたフローがある場合は、`msg.payload`→`msg.line.response` の読み替えが必要
+
 ### 修正
 
 - **getProfileノード**: Webhook新仕様(`msg.line.event.source`)を使って正しくuserIdを解決するよう修正。グループ/複人数チャットでは対応するメンバープロフィールAPIに切り替え

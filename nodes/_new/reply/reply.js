@@ -115,7 +115,10 @@ module.exports = (RED) => {
                 // 新仕様
                 const sent = msg.payload;
                 try {
-                    msg.payload = await reply(msg);
+                    // msg.payloadは送信内容のまま保持し、LINEの応答ボディはmsg.line.responseに入れる
+                    const result = await reply(msg);
+                    msg.line = msg.line || {};
+                    msg.line.response = result;
                     node.status({ fill: 'green', shape: 'dot', text: '✓ ' + describePayload(sent) });
                     send(msg); //次のノードへ
                     done();

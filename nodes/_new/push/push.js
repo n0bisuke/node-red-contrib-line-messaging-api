@@ -88,11 +88,15 @@ module.exports = (RED) => {
                     }
                 }
 
-                msg.payload = await client.pushMessage({
+                // msg.payloadは送信内容のまま保持し、LINEの応答ボディと宛先はmsg.lineに入れる
+                const result = await client.pushMessage({
                     to: userId,
                     messages: sendMessages,
                 });
-                node.status({ fill: 'green', shape: 'dot', text: '✓ ' + describePayload(Array.isArray(sendMessages) ? sendMessages.map((m) => m && m.type) : sendMessages) + ' → ' + maskId(userId) + (autoResolved ? ' (sender)' : '') });
+                msg.line = msg.line || {};
+                msg.line.response = result;
+                msg.line.sentTo = userId;
+                node.status({ fill: 'green', shape: 'dot', text: '✓ ' + describePayload(sendMessages) + ' → ' + maskId(userId) + (autoResolved ? ' (sender)' : '') });
                 send(msg);
                 done();
             } catch (error) {

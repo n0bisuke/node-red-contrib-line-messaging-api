@@ -184,6 +184,8 @@ All package-specific metadata set by these nodes is stored under `msg.line` to a
 | `msg.line.filePath` | getMessageContent | **Only in File output mode**: the path the content was written to |
 | `msg.line.buffer` | getMessageContent | The original binary Buffer (available in **all** output modes — use it downstream even when saving to a file) |
 | `msg.line.markAsReadError` | markAsRead | Error info if marking-as-read failed (the flow continues) |
+| `msg.line.response` | send nodes (reply / push) | The LINE response body (`{}` on success) |
+| `msg.line.sentTo` | push | The ID actually used as the send target (including auto-resolved ones) |
 | `msg.line.event.message.markAsReadToken` | Webhook | Read token used by the markAsRead node |
 
 New nodes and features follow the same pattern (package-specific properties go under `msg.line.*`).
