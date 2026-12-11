@@ -1,10 +1,11 @@
 {
-    "push": {
+    "PushMessage": {
         "label": {
             "name": "名前",
             "channelSecret": "チャンネルシークレット",
             "channelAccessToken": "チャンネルアクセストークン",
-            "targetId": "ユーザーIDまたはグループID"
+            "targetId": "ユーザーIDまたはグループID",
+            "autoTarget": "Webhook元の送信者に自動送信する(User ID未指定時)"
         }
     }
 }

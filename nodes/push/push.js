@@ -20,7 +20,17 @@ module.exports = (RED) => {
         const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         node.on('input', async (msg, send, done) => {
-            const userId = msg.targetId || node.credentials.targetId;
+            // 送信先の解決順: msg.targetId → ノード設定 → autoTargetオン時はWebhook元の送信者
+            const userId = msg.targetId || node.credentials.targetId
+                || (config.autoTarget && msg.line && msg.line.event && msg.line.event.source
+                    ? (msg.line.event.source.userId || msg.line.event.source.groupId || msg.line.event.source.roomId)
+                    : undefined);
+
+            if (!userId) {
+                done(new Error('targetId not found. Set User ID / Group ID on the node, send msg.targetId, or enable "Auto send to webhook source".'));
+                return;
+            }
+
             try {
                 const res = await client.pushMessage({
                     to: userId,

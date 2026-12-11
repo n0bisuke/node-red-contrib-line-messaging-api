@@ -1,0 +1,7 @@
+{
+    "PushMessage_New": {
+        "label": {
+            "autoTarget": "Webhook元の送信者に自動送信する(User ID未指定時)"
+        }
+    }
+}

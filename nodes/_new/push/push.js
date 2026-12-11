@@ -35,8 +35,18 @@ module.exports = (RED) => {
         const client = new line.messagingApi.MessagingApiClient(lineconfig);
 
         node.on('input', async (msg, send, done) => {
+            // 送信先の解決順: msg.targetId → ノード設定 → autoTargetオン時はWebhook元の送信者
+            let userId = msg.targetId || node.credentials.targetId;
+            if (!userId && config.autoTarget && msg.line && msg.line.event && msg.line.event.source) {
+                const source = msg.line.event.source;
+                userId = source.userId || source.groupId || source.roomId;
+            }
+            if (!userId) {
+                done(new Error('targetId not found. Set User ID / Group ID on the node, send msg.targetId, or enable "Auto send to webhook source".'));
+                return;
+            }
+
             try {
-                const userId = msg.targetId || node.credentials.targetId;
                 let sendMessages = [];
                 console.log(`---オブジェクトメッセージ---`);
                 console.log(typeof msg.payload);

@@ -107,8 +107,14 @@
         <label for="node-input-url"><i class="fa fa-globe"></i> <span data-i18n="Webhook.label.path">パス</span></label>
         <input id="node-input-url" type="text" placeholder="/webhook">
     </div>
+
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="Webhook.label.name">名前</span></label>
+        <input id="node-input-name" type="text" placeholder="Name">
+    </div>
+
     <div class="form-row" id="node-webhook-url-row">
-        <label for="node-input-url-preview"><i class="fa fa-link"></i> <span data-i18n="Webhook.label.fullUrl">Webhook URL</span></label>
+        <label for="node-input-url-preview"><i class="fa fa-link"></i> <span data-i18n="Webhook.label.urlLabel">URL</span></label>
         <div style="display:flex; align-items:center;">
             <input id="node-input-url-preview" type="text" readonly
                    style="flex:1; margin-right:4px; color:#666;">
@@ -116,11 +122,9 @@
                 <i class="fa fa-copy"></i> <span data-i18n="Webhook.label.copy">コピー</span>
             </button>
         </div>
-        <span style="color:#999; font-size:11px;" data-i18n="Webhook.label.urlHint">LINE DevelopersコンソールのWebhook URLにこのURLを登録してください</span>
-    </div>
-    <div class="form-row">
-        <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="Webhook.label.name">名前</span></label>
-        <input id="node-input-name" type="text" placeholder="Name">
+        <span id="node-webhook-url-hint" style="display:block; color:#999; font-size:11px;" data-i18n="Webhook.label.urlHint">LINE DevelopersコンソールのWebhook URLにこのURLを登録してください</span>
+        <span class="form-tips" style="display:block; font-size:11px;" data-i18n="Webhook.label.urlWarning">※ このURLはエディタを開いているアドレスを基準に表示しています。localhostではLINEプラットフォームから到達できないため、ngrok / Dev Tunnels などのトンネルで公開したURLを登録してください。</span>
+        <span class="form-tips" style="display:block; font-size:11px;" data-i18n="Webhook.label.urlWarning2">※ トンネルのURLは再接続のたびに変わることがあります。その場合はLINEコンソールに登録するWebhook URLも更新してください。</span>
     </div>
 </script>
 

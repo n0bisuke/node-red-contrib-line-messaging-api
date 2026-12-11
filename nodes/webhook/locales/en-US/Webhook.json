@@ -4,9 +4,12 @@
             "path": "Path",
             "name": "Name",
             "fullUrl": "Webhook URL",
+            "urlLabel": "URL",
             "copy": "Copy",
             "copied": "Copied to clipboard",
-            "urlHint": "Register this URL as the Webhook URL in the LINE Developers Console"
+            "urlHint": "Register this URL as the Webhook URL in the LINE Developers Console",
+            "urlWarning": "This URL is based on the address the editor is opened from. A localhost URL is unreachable from the LINE platform — publish via a tunnel (ngrok / Dev Tunnels, etc.) and register that public URL.",
+            "urlWarning2": "Tunnel URLs can change on reconnect. If it changes, update the Webhook URL registered in the LINE Console."
         }
     }
 }

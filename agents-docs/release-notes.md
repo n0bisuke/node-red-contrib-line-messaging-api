@@ -13,6 +13,12 @@
 
 ### 新機能
 
+- **新ノード「Get Message Content」(`getMessageContent`)を追加**
+  - メッセージIDから画像・動画・音声・ファイルのバイナリを `api-data.line.me` から取得
+  - 入力: `msg.line.event.message.id`(Webhookノード新仕様)→ `msg.messageId` → 文字列 `msg.payload` の優先順
+  - 出力形式をノード設定から選択: **Buffer**(既定) / **Base64文字列** / **ファイル保存**(ディレクトリ指定時はファイル名を自動補完、親フォルダ自動作成)
+  - 振り分け属性は `msg.line.filetype`(image/video/audio/file)・`msg.line.fileSize`・`msg.line.contentType`・`msg.line.fileName`・`msg.line.filePath` に集約(標準Switchノードで種別ルーティング可)。`msg.payload` / `msg.filename` はエコシステム標準どおりtop-level
+  - コンテンツを持たない種別(text/sticker/location等)は事前ガードで明確なエラーを返す
 - **Webhookノード編集ダイアログに「Webhook URL」プレビューとコピーボタンを追加**
   - パス入力から `オリジン + httpNodeRoot + パス` の完全なURLをリアルタイム表示
   - コピーボタンでクリップボードへコピー(LINE DevelopersコンソールのWebhook URL登録用)
@@ -39,7 +45,8 @@
 - Webhookノード: postbackイベントで `return` 漏れがあり `msg.payload` がundefinedになる
 - markAsReadノード: replyToken無しイベントでエラー、成功時に `done()` 呼び出し漏れ
 - Webhookノード: `x-line-signature` 署名検証が未実装
-- configノード: localeファイルのJSONルートキーが不正(`lineConfig` であるべき)
+- configノード: ~~localeファイルのJSONルートキーが不正~~ → 0.4.14で修正済み
+- getMessageContentノード: プレビュー(`/content/preview`)取得と動画・音声の準備待ちリトライ(`/content/transcoding`)は未実装(将来のオプション)
 
 ### 移行ガイド
 

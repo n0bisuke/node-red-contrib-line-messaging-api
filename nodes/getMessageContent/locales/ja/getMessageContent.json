@@ -1,0 +1,14 @@
+{
+    "getMessageContent": {
+        "label": {
+            "name": "名前",
+            "lineConfig": "LINE Bot設定",
+            "outputType": "出力形式",
+            "outputBuffer": "Buffer(バイナリ)",
+            "outputBase64": "Base64文字列",
+            "outputFile": "ファイルに保存",
+            "filePath": "保存先パス",
+            "filePathPh": "例: /tmp/photo.jpg (空ならOSのtempdirに保存)"
+        }
+    }
+}

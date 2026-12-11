@@ -4,7 +4,8 @@
         color: '#00afd5',
         defaults: {
             botName: { value: "" },
-            botIconUrl: { value: "" }
+            botIconUrl: { value: "" },
+            channelId: { value: "" }
         },
         credentials: {
             LineChannelSecret: { type: "text" },
@@ -88,6 +89,21 @@
                 $("#node-config-botIcon").attr("src", node.botIconUrl).show();
             }
 
+            // --- LINE Developersコンソールへのリンク ---
+            // 保存済みチャネルIDがあれば初期表示する
+            const updateConsoleLink = function (channelId) {
+                const $linkRow = $("#node-config-console-link-row");
+                if (channelId) {
+                    $("#node-config-console-link")
+                        .attr("href", "https://developers.line.biz/console/channel/" + channelId + "/messaging-api")
+                        .text(node._("lineConfig.label.consoleLink") || "LINE Developers コンソール (Messaging API設定) を開く");
+                    $linkRow.show();
+                } else {
+                    $linkRow.hide();
+                }
+            };
+            updateConsoleLink(node.channelId);
+
             // 「Bot名＆アイコンを取得」ボタンのクリックイベント
             $("#node-config-fetch-info").on("click", async () => {
                 const channelSecret = $("#node-config-input-LineChannelSecret").val();
@@ -111,7 +127,10 @@
                         throw new Error("API Error: " + errorText);
                     }
 
-                    const botInfo = await response.json();
+                    const data = await response.json();
+                    // 旧エンドポイント互換: 応答が {botInfo, channelId} でも botInfo単体でも受ける
+                    const botInfo = data.botInfo || data;
+                    const channelId = data.channelId || "";
 
                     // Bot Name をテキストボックスに反映し、バリデーションを再実行
                     if (botInfo.displayName) {
@@ -126,6 +145,13 @@
                         $("#node-config-input-botIconUrl").val("");
                         $("#node-config-botIcon").hide();
                     }
+
+                    // チャネルIDが取れればコンソールへのリンクを表示
+                    if (channelId) {
+                        $("#node-config-input-channelId").val(channelId);
+                        updateConsoleLink(channelId);
+                    }
+
                     RED.notify(node._("message.fetchSuccess"), "success");
                 } catch (err) {
                     RED.notify(node._("message.fetchError") + ": " + err.message, "error");
@@ -142,8 +168,9 @@
                 console.log("既存の設定が更新されました。");
             }
 
-            // ★ アイコンURLを保存する処理を有効にしました
+            // ★ アイコンURLとチャネルIDを保存する処理
             this.botIconUrl = $("#node-config-input-botIconUrl").val();
+            this.channelId = $("#node-config-input-channelId").val();
         }
     });
 </script>
@@ -155,37 +182,46 @@
 
         <div class="form-row">
             <label for="node-config-input-botName">
-                <i class="fa fa-tag fa-fw"></i> <span data-i18n="label.botName">Bot名</span>
+                <i class="fa fa-tag fa-fw"></i> <span data-i18n="lineConfig.label.botName">Bot名</span>
             </label>
             <input type="text" id="node-config-input-botName" placeholder="BOT Name">
         </div>
 
         <div class="form-row">
-            <label for="node-config-input-LineChannelSecret"><span data-i18n="label.channelSecret">Channel Secret</span></label>
+            <label for="node-config-input-LineChannelSecret"><span data-i18n="lineConfig.label.channelSecret">Channel Secret</span></label>
             <input type="text" id="node-config-input-LineChannelSecret" placeholder="LINE Channel Secret">
         </div>
 
         <div class="form-row">
-            <label for="node-config-input-LineChannelAccessToken"><span data-i18n="label.channelAccessToken">Channel Access Token</span></label>
+            <label for="node-config-input-LineChannelAccessToken"><span data-i18n="lineConfig.label.channelAccessToken">Channel Access Token</span></label>
             <input type="text" id="node-config-input-LineChannelAccessToken" placeholder="LINE Channel Access Token">
         </div>
 
         <!-- Bot Icon 表示エリア -->
         <div class="form-row">
-            <label><span data-i18n="label.botIcon">Bot Icon</span></label><br/>
+            <label><span data-i18n="lineConfig.label.botIcon">Bot Icon</span></label><br/>
             <img id="node-config-botIcon" src="" 
                  style="display:none; max-width: 100px; border-radius: 10%;" />
         </div>
 
-        <!-- アイコンURLを保存するための隠し入力項目 -->
+        <!-- アイコンURLとチャネルIDを保存するための隠し入力項目 -->
         <input type="hidden" id="node-config-input-botIconUrl" />
-        
+        <input type="hidden" id="node-config-input-channelId" />
+
+        <!-- LINE Developersコンソールへのリンク -->
+        <div class="form-row" id="node-config-console-link-row" style="display:none;">
+            <a id="node-config-console-link" target="_blank" rel="noopener noreferrer"
+               style="color:#fff; text-decoration:underline;">
+                <i class="fa fa-external-link"></i> LINE Developers コンソール (Messaging API設定) を開く
+            </a>
+        </div>
+
         <div class="form-row">
             <div id="node-config-validation-tip" class="form-tips" style="display: none; color: #a94442;"></div>
         </div>
 
         <div class="form-row">
-            <button type="button" id="node-config-fetch-info"><span data-i18n="label.fetchBotInfo">Bot名＆アイコンを取得</span></button>
+            <button type="button" id="node-config-fetch-info"><span data-i18n="lineConfig.label.fetchBotInfo">Bot名＆アイコンを取得</span></button>
         </div>
     </div>
 

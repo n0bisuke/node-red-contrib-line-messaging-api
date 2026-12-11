@@ -1,0 +1,7 @@
+{
+    "PushMessage_New": {
+        "label": {
+            "autoTarget": "Auto send to the webhook source (when User ID is not set)"
+        }
+    }
+}

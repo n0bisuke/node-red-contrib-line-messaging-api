@@ -75,6 +75,9 @@ module.exports = (RED) => {
                 throw 'no replyable LINE event received';
             } else if (!msg.payload) {
                 throw 'reply content (msg.payload) is empty';
+            } else if (Buffer.isBuffer(msg.payload)) {
+                // バイナリ(Buffer)はテキスト化してString化すると巨大になり400になるのでここで中止する
+                throw 'msg.payload is Binary (Buffer). Cannot reply with binary content. Use e.g. a template or specify text.';
             } else if (typeof msg.payload === 'object' && Array.isArray(msg.payload)) {
                 // payloadが配列の場合はメッセージオブジェクト配列扱いで送信される
                 return client.replyMessage({

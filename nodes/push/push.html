@@ -4,11 +4,14 @@
         color: '#01B301',
         defaults: {
             name: {value:""},
+            autoTarget: {value: false},
         },
         credentials: {
             channelSecret: {type:"password", required:true},
             channelAccessToken: {type:"password", required:true},
-            targetId:{type:"password", required:true},
+            // targetId: autoTarget（Webhook元の送信者に自動送信）と併用するため必須にはしない。
+            // 未指定で送信先が解決できない場合は実行時に「targetId not found...」エラーで案内する
+            targetId:{type:"password"},
         },
         inputs: 1,
         outputs: 0,
@@ -24,23 +27,29 @@
 
 <script type="text/x-red" data-template-name="PushMessage">
     <div class="form-row">
-        <label for="node-input-name"><i class="icon-tag"></i> <span data-i18n="push.label.name">名前</span></label>
+        <label for="node-input-name"><i class="icon-tag"></i> <span data-i18n="PushMessage.label.name">名前</span></label>
         <input type="text" id="node-input-name" placeholder="Name">
     </div>
 
     <div class="form-row">
-        <label for="node-input-channelSecret"><i class="icon-tag"></i> <span data-i18n="push.label.channelSecret">チャンネルシークレット</span></label>
+        <label for="node-input-channelSecret"><i class="icon-tag"></i> <span data-i18n="PushMessage.label.channelSecret">チャンネルシークレット</span></label>
         <input type="password" id="node-input-channelSecret" placeholder="ChannelSecret">
     </div>
 
     <div class="form-row">
-        <label for="node-input-channelAccessToken"><i class="icon-tag"></i> <span data-i18n="push.label.channelAccessToken">チャンネルアクセストークン</span></label>
+        <label for="node-input-channelAccessToken"><i class="icon-tag"></i> <span data-i18n="PushMessage.label.channelAccessToken">チャンネルアクセストークン</span></label>
         <input type="password" id="node-input-channelAccessToken" placeholder="ChannelAccessToken">
     </div>
 
     <div class="form-row">
-        <label for="node-input-targetId"><i class="icon-tag"></i> <span data-i18n="push.label.targetId">ユーザーIDまたはグループID</span></label>
+        <label for="node-input-targetId"><i class="icon-tag"></i> <span data-i18n="PushMessage.label.targetId">ユーザーIDまたはグループID</span></label>
         <input type="text" id="node-input-targetId" placeholder="User Id or Group ID">
+    </div>
+
+    <div class="form-row">
+        <label></label>
+        <input type="checkbox" id="node-input-autoTarget" style="width:auto; margin-right:6px;">
+        <span data-i18n="PushMessage.label.autoTarget">Webhook元の送信者に自動送信する(User ID未指定時)</span>
     </div>
 
     <p>This node is the old version, please consider using the New version.</p>

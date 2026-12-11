@@ -1,14 +1,20 @@
 {
-    "validation": {
-        "botNameRequired": "Bot Name is required!",
-        "channelSecretRequired": "Channel Secret is required!",
-        "channelAccessTokenRequired": "Channel Access Token is required!"
-    },
-    "label": {
-        "botName": "Bot Name",
-        "channelSecret": "Channel Secret",
-        "channelAccessToken": "Channel Access Token",
-        "botIcon": "Bot Icon",
-        "fetchBotInfo": "Fetch Bot Name & Icon"
+    "lineConfig": {
+        "validation": {
+            "botNameRequired": "Bot Name is required!",
+            "channelSecretRequired": "Channel Secret is required!",
+            "channelAccessTokenRequired": "Channel Access Token is required!"
+        },
+        "message": {
+            "fetchError": "Failed to get bot info"
+        },
+        "label": {
+            "botName": "Bot Name",
+            "channelSecret": "Channel Secret",
+            "channelAccessToken": "Channel Access Token",
+            "botIcon": "Bot Icon",
+            "fetchBotInfo": "Fetch Bot Name & Icon",
+            "consoleLink": "Open LINE Developers Console (Messaging API settings)"
+        }
     }
 }

@@ -1,0 +1,85 @@
+<script>
+    RED.nodes.registerType('getMessageContent', {
+        category: 'LINE',
+        color: '#01B301',
+        defaults: {
+            name: {value: ''},
+            lineConfig: {value: "", type:"lineConfig", required:true},
+            outputType: {value: "buffer"},
+            filePath: {value: ""}
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "font-awesome/fa-download",
+        align: 'right',
+        label: function () {
+            return this.name || 'Get Message Content';
+        },
+        paletteLabel: 'Get Message Content',
+        oneditprepare: function () {
+            // 出力形式に応じてファイルパス入力の表示を切り替え
+            const togglePathRow = function () {
+                $("#node-getmessagecontent-filerow").toggle(
+                    $("#node-input-outputType").val() === 'file'
+                );
+            };
+            $("#node-input-outputType").on('change', togglePathRow);
+            togglePathRow();
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="getMessageContent">
+    <!-- 名前 -->
+    <div class="form-row">
+        <label for="node-input-name">
+            <i class="fa fa-tag"></i>
+            <span data-i18n="getMessageContent.label.name">名前</span>
+        </label>
+        <input type="text" id="node-input-name" placeholder="Name">
+    </div>
+
+    <!-- LINE Config -->
+    <div class="form-row">
+        <label for="node-input-lineConfig">
+            <i class="fa fa-tag"></i>
+            <span data-i18n="getMessageContent.label.lineConfig">LINE Bot設定</span>
+        </label>
+        <input type="text" id="node-input-lineConfig">
+    </div>
+
+    <!-- 出力形式 -->
+    <div class="form-row">
+        <label for="node-input-outputType">
+            <i class="fa fa-share"></i>
+            <span data-i18n="getMessageContent.label.outputType">出力形式</span>
+        </label>
+        <select id="node-input-outputType">
+            <option value="buffer" data-i18n="getMessageContent.label.outputBuffer">Buffer(バイナリ)</option>
+            <option value="base64" data-i18n="getMessageContent.label.outputBase64">Base64文字列</option>
+            <option value="file" data-i18n="getMessageContent.label.outputFile">ファイルに保存</option>
+        </select>
+    </div>
+
+    <!-- ファイル保存先(outputType=fileのときだけ表示) -->
+    <div class="form-row" id="node-getmessagecontent-filerow">
+        <label for="node-input-filePath">
+            <i class="fa fa-file-o"></i>
+            <span data-i18n="getMessageContent.label.filePath">保存先パス</span>
+        </label>
+        <input type="text" id="node-input-filePath" data-i18n="[placeholder]getMessageContent.label.filePathPh" placeholder="例: /tmp/photo.jpg (空ならOSのtempdirに保存)">
+    </div>
+
+</script>
+
+<script type="text/html" data-help-name="getMessageContent">
+    <p>Retrieves the content of a message (image, video, audio or file) from api-data.line.me by message ID.</p>
+    <p>The message ID is taken from msg.line.event.message.id (Webhook node, new spec), msg.messageId or a string msg.payload, in that order.</p>
+    <p>Routing properties are set under this package's namespace <b>msg.line</b> to avoid conflicts with other nodes: <b>msg.line.filetype</b> ('image' / 'video' / 'audio' / 'file' — from the LINE event, or guessed from the Content-Type), <b>msg.line.fileSize</b> (bytes), msg.line.contentType, msg.line.fileName, and msg.line.filePath (file output). Interop-standard properties stay top-level: msg.payload and msg.filename. Use a Switch node on msg.line.filetype to route by media type.</p>
+    <p>Output types (node settings):</p>
+    <ul>
+        <li><b>Buffer</b> (default): msg.payload is the binary Buffer.</li>
+        <li><b>Base64</b>: msg.payload is the base64 string (the original Buffer is also available as msg.line.buffer).</li>
+        <li><b>File</b>: the content is written to the configured path (or the OS temp dir with msg.filename) and msg.payload is the written file path (also available as msg.line.filePath).</li>
+    </ul>
+</script>

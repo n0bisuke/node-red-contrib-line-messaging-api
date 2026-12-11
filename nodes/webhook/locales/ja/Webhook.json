@@ -4,9 +4,12 @@
             "path": "パス",
             "name": "名前",
             "fullUrl": "Webhook URL",
+            "urlLabel": "URL",
             "copy": "コピー",
             "copied": "クリップボードにコピーしました",
-            "urlHint": "LINE DevelopersコンソールのWebhook URLにこのURLを登録してください"
+            "urlHint": "LINE DevelopersコンソールのWebhook URLにこのURLを登録してください",
+            "urlWarning": "※ このURLはエディタを開いているアドレスを基準に表示しています。localhostではLINEプラットフォームから到達できないため、ngrok / Dev Tunnels などのトンネルで公開したURLを登録してください。",
+            "urlWarning2": "※ トンネルのURLは再接続のたびに変わることがあります。その場合はLINEコンソールに登録するWebhook URLも更新してください。"
         }
     }
 }

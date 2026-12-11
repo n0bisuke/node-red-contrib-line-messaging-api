@@ -1,0 +1,14 @@
+{
+    "getMessageContent": {
+        "label": {
+            "name": "Name",
+            "lineConfig": "LINE Bot settings",
+            "outputType": "Output type",
+            "outputBuffer": "Buffer (binary)",
+            "outputBase64": "Base64 string",
+            "outputFile": "Save to file",
+            "filePath": "File path",
+            "filePathPh": "e.g. /tmp/photo.jpg (empty: OS tempdir)"
+        }
+    }
+}

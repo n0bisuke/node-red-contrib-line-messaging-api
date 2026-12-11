@@ -1,14 +1,20 @@
 {
-    "validation": {
-        "botNameRequired": "ボット名は必須です！",
-        "channelSecretRequired": "チャンネルシークレットは必須です！",
-        "channelAccessTokenRequired": "チャンネルアクセストークンは必須です！"
-    },
-    "label": {
-        "botName": "ボット名",
-        "channelSecret": "チャンネルシークレット",
-        "channelAccessToken": "チャンネルアクセストークン",
-        "botIcon": "ボットアイコン",
-        "fetchBotInfo": "Bot名＆アイコンを取得"
+    "lineConfig": {
+        "validation": {
+            "botNameRequired": "ボット名は必須です！",
+            "channelSecretRequired": "チャンネルシークレットは必須です！",
+            "channelAccessTokenRequired": "チャンネルアクセストークンは必須です！"
+        },
+        "message": {
+            "fetchError": "Bot情報の取得に失敗しました"
+        },
+        "label": {
+            "botName": "ボット名",
+            "channelSecret": "チャンネルシークレット",
+            "channelAccessToken": "チャンネルアクセストークン",
+            "botIcon": "ボットアイコン",
+            "fetchBotInfo": "Bot名＆アイコンを取得",
+            "consoleLink": "LINE Developers コンソール (Messaging API設定) を開く"
+        }
     }
 }

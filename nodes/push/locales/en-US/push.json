@@ -1,0 +1,11 @@
+{
+    "PushMessage": {
+        "label": {
+            "name": "Name",
+            "channelSecret": "Channel Secret",
+            "channelAccessToken": "Channel Access Token",
+            "targetId": "User Id or Group ID",
+            "autoTarget": "Auto send to the webhook source (when User ID is not set)"
+        }
+    }
+}

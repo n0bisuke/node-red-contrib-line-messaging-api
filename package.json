@@ -21,6 +21,7 @@
       "Limit": "./nodes/limit/limit.js",
       "getProfile": "./nodes/getProfile/getProfile.js",
       "getBotInfo": "./nodes/getBotInfo/getBotInfo.js",
+      "getMessageContent": "./nodes/getMessageContent/getMessageContent.js",
       "lineConfig": "./nodes/config/config.js",
       "Loading": "./nodes/loading/loading.js",
       "ReplyMessage": "./nodes/reply/reply.js",

@@ -4,13 +4,16 @@
         color: '#01B301',
         defaults: {
             name: {value:""},
-            // lineConfig: {value: "", type:"lineConfig", required:true}, //共通のlineConfigを使う 
+            // lineConfig: {value: "", type:"lineConfig", required:true}, //共通のlineConfigを使う
             lineConfig: {value: "", type:"lineConfig"}, //共通のlineConfigを使う 後方互換的にrequired:trueを外す
+            autoTarget: {value: false},
         },
         credentials: {
             // channelSecret: {type:"password", required:true},
             channelAccessToken: {type:"password"}, //後方互換的にrequired:trueを外す
-            targetId:{type:"password", required:true},
+            // targetId: autoTarget（Webhook元の送信者に自動送信）と併用するため必須にはしない。
+            // 未指定で送信先が解決できない場合は実行時に「targetId not found...」エラーで案内する
+            targetId:{type:"password"},
         },
         inputs: 1,
         outputs: 1,
@@ -49,14 +52,14 @@
         <input type="text" id="node-input-targetId" placeholder="User Id or Group ID">
     </div>
 
-    <!-- <div class="form-row">
-        <label for="story">Tell us your story:</label>
-            <textarea id="story" name="story" rows="5" cols="33">
-                It was a dark and stormy night...
-            </textarea>
-    </div> -->
+    <div class="form-row">
+        <label></label>
+        <input type="checkbox" id="node-input-autoTarget" style="width:auto; margin-right:6px;">
+        <span data-i18n="PushMessage_New.label.autoTarget">Webhook元の送信者に自動送信する(User ID未指定時)</span>
+    </div>
 </script>
 
 <script type="text/html" data-help-name="PushMessage_New">
     <p>Send a push message by specifying the user ID or group ID.</p>
+    <p>The target is resolved in this order: msg.targetId, then the node's User ID / Group ID. If neither is set and "Auto send to webhook source" is enabled, the message is sent to the source of the incoming LINE event (userId, or groupId / roomId in group chats) via msg.line.event.source.</p>
 </script>
