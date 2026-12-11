@@ -96,6 +96,25 @@ return msg;
 
 Pushメッセージノードの「Webhook元の送信者に自動送信する」チェックを有効にすると、ノード設定・`msg.targetId`ともに未指定のとき、`msg.line.event.source` のユーザーID(グループイベントならグループID)にpush送信します。Webhook → Pushを直結するだけで「送ってくれた本人に返信」が作れます(デフォルトはOFF=オプトイン)。
 
+### 送信メッセージのアイコンと表示名のカスタマイズ(sender)
+
+メッセージオブジェクトに `sender` を付けることで、送信するメッセージバブルだけ別の名前とアイコンを表示できます(reply / push / multicast / narrowcast / broadcast の各メッセージで使用可能)。
+
+```js
+msg.payload = {
+    type: "text",
+    text: "こんにちは、私はコニーです!!",
+    sender: {
+        name: "コニー",
+        iconUrl: "https://example.com/cony.png"
+    }
+};
+```
+
+表示は「コニー from アカウント名」のようになり、なりすまし防止のため `from 'アカウント名'` が付きます。チャットリストや友達リストの Official Account 本体のアイコン・名前は変更されません(BOTアカウント自体のアイコン変更はAPIでは行えず、LINE Official Account Managerで行います)。
+
+> https://developers.line.biz/ja/docs/messaging-api/icon-nickname-switch/
+
 ### Broadcast Message
 
 友達全員にメッセージ配信します。

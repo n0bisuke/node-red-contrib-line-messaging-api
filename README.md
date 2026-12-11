@@ -96,6 +96,25 @@ return msg;
 
 Enable the "Auto send to the webhook source" checkbox on a Push node. When neither `msg.targetId` nor the node's User ID / Group ID is set, the message is sent to the user (or group ID in group chats) from `msg.line.event.source`. Simply wiring Webhook → Push gives you "reply to the sender" (default is OFF / opt-in).
 
+### Customize message icon and display name (sender)
+
+Adding `sender` to a message object lets a sent message bubble use a custom name and icon (works with reply / push / multicast / narrowcast / broadcast).
+
+```js
+msg.payload = {
+    type: "text",
+    text: "Hello, I am Cony!!",
+    sender: {
+        name: "Cony",
+        iconUrl: "https://example.com/cony.png"
+    }
+};
+```
+
+The display becomes `Cony from 'account name'` to avoid impersonation. The icon and name on the chat list / friends list (the Official Account itself) are not changed — changing the bot's own icon must be done in LINE Official Account Manager, not via API.
+
+> https://developers.line.biz/en/docs/messaging-api/icon-nickname-switch/
+
 ### Broadcast Message
 
 Send messages to all bot friends.
