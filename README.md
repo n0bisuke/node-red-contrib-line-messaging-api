@@ -168,6 +168,28 @@ https://developers.line.biz/en/reference/messaging-api/#get-content
 
 ---
 
+## msg.line namespace reference
+
+All package-specific metadata set by these nodes is stored under `msg.line` to avoid conflicts with other nodes. Only `msg.payload` and `msg.filename` (standard conventions, used e.g. by the core file nodes) stay top-level.
+
+| Property | Set by | Contents |
+|---|---|---|
+| `msg.line.event` | Webhook | The individual LINE webhook event object (new spec) |
+| `msg.line.destination` | Webhook | The channel ID the message was sent to |
+| `msg.line.events` | Webhook | The raw array of all received events |
+| `msg.line.filetype` | getMessageContent | Content type: `image` / `video` / `audio` / `file` (from the LINE event if available, else guessed from Content-Type) |
+| `msg.line.fileSize` | getMessageContent | Size in bytes |
+| `msg.line.contentType` | getMessageContent | Response Content-Type |
+| `msg.line.fileName` | getMessageContent | File name after extension completion (same as `msg.filename`) |
+| `msg.line.filePath` | getMessageContent | **Only in File output mode**: the path the content was written to |
+| `msg.line.buffer` | getMessageContent | **Only in Base64 output mode**: the original Buffer |
+| `msg.line.markAsReadError` | markAsRead | Error info if marking-as-read failed (the flow continues) |
+| `msg.line.event.message.markAsReadToken` | Webhook | Read token used by the markAsRead node |
+
+New nodes and features follow the same pattern (package-specific properties go under `msg.line.*`).
+
+---
+
 ## Node Types
 
 | Node Type | Description |

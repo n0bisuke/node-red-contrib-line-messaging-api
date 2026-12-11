@@ -168,6 +168,28 @@ https://developers.line.biz/ja/reference/messaging-api/#get-content
 
 ---
 
+## msg.line 名前空間リファレンス
+
+本パッケージのノードが出力する独自のメタデータは、他ノードとの競合を避けるためすべて `msg.line` 配下に格納します。Node-RED標準の慣例に従う `msg.payload` と `msg.filename`(coreのfileノード等との連携用)のみ例外としてtop-levelに置きます。
+
+| プロパティ | 出力元 | 内容 |
+|---|---|---|
+| `msg.line.event` | Webhook | LINEの個別Webhookイベントオブジェクト(新仕様) |
+| `msg.line.destination` | Webhook | メッセージの送信先チャネルID |
+| `msg.line.events` | Webhook | 受信した全イベントの生配列 |
+| `msg.line.filetype` | getMessageContent | 取得コンテンツの種別: `image` / `video` / `audio` / `file`(イベントの種別を優先、無い場合はContent-Typeから推定) |
+| `msg.line.fileSize` | getMessageContent | バイト数 |
+| `msg.line.contentType` | getMessageContent | レスポンスのContent-Type |
+| `msg.line.fileName` | getMessageContent | 拡張子補完後のファイル名(`msg.filename`と同値) |
+| `msg.line.filePath` | getMessageContent | **出力形式=ファイル保存時のみ**、実際に書き込んだパス |
+| `msg.line.buffer` | getMessageContent | **出力形式=Base64時のみ**、元のバイナリBuffer |
+| `msg.line.markAsReadError` | markAsRead | 既読処理が失敗した際のエラー情報(フローは継続) |
+| `msg.line.event.message.markAsReadToken` | Webhook | 既読用トークン(markAsReadノードへの入力に使用) |
+
+新規ノード・新機能でもこのパターンに従います(独自プロパティは `msg.line.*` に置く)。
+
+---
+
 ## ノードタイプ
 
 | ノードタイプ | 説明 |
