@@ -39,6 +39,8 @@
 
 ## 完了
 
+- [x] **#13 送信系ノードのmsg.payload保持**(2026-12-11): reply/push(新旧)ともpayloadは送信内容のまま保持、応答ボディは msg.line.response、pushの宛先は msg.line.sentTo に。READMEリファレンス表も更新
+
 - [x] **#02 getProfileノードの機能バグ修正**(2026-12-11)
   - `msg.line.event.source.userId` を解決に使用(後方互換: `msg.payload.userId` / `msg.userId` も受付)
   - グループ/複人数チャットでは `getGroupMemberProfile` / `getRoomMemberProfile` に自動切替
